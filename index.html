@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماسح QR السريع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #2ecc71;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* تنسيق منطقة الكاميرا */
+        #reader {
+            border: none !important;
+            overflow: hidden;
+            border-radius: 15px;
+            background: #000;
+        }
+
+        /* تحسين شكل أزرار المكتبة الافتراضية */
+        button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        #result-container {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            word-break: break-all;
+        }
+
+        .success-text {
+            color: var(--secondary-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .qr-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            border-bottom: 1px solid var(--primary-color);
+        }
+
+        /* استجابة الشاشات الصغيرة جداً */
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>ماسح الكود الذكي</h1>
+        
+        <div id="reader"></div>
+
+        <div id="result-container">
+            <div id="result-text">بانتظار توجيه الكاميرا نحو الكود...</div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script>
+        const resultContainer = document.getElementById('result-text');
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // إيقاف الماسح مؤقتاً عند النجاح لتجنب التكرار المزعج
+            // html5QrcodeScanner.clear(); 
+
+            resultContainer.innerHTML = `
+                <span class="success-text">✅ تم العثور على الرابط:</span>
+                <a class="qr-link" href="${decodedText}" target="_blank">${decodedText}</a>
+            `;
+            
+            // إضافة اهتزاز بسيط للموبايل عند النجاح (إذا كان يدعم ذلك)
+            if (navigator.vibrate) navigator.vibrate(100);
+        }
+
+        function onScanFailure(error) {
+            // لا نحتاج لعرض أخطاء البحث المستمر
+        }
+
+        let html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", 
+            { 
+                fps: 15, // سرعة الفحص في الثانية
+                qrbox: { width: 250, height: 250 }, // منطقة التركيز
+                aspectRatio: 1.0 // جعل الكاميرا مربعة لتناسب التصميم
+            },
+            /* verbose= */ false
+        );
+
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    </script>
+</body>
+</html>
